@@ -1,0 +1,55 @@
+version: '3.7'
+
+services:
+  front:
+    build:
+      context: Front/livehub/
+    volumes:
+      - files:/usr/share/nginx/temp/hls
+    ports:
+      - 1935:1935
+      - 8080:8080
+    networks:
+      - app_network
+
+  back:
+    build:
+      context: Back/livehub/
+    volumes:
+      - files:/usr/share/nginx/temp/hls
+    ports:
+      - 8081:8081
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=livehub
+      - DB_USER=liveuser
+      - DB_PASSWORD=livepass
+    networks:
+      - app_network
+
+  db:
+    image: mysql
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: livehub
+      MYSQL_USER: liveuser
+      MYSQL_PASSWORD: livepass
+    ports:
+      - 33306:3306
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    #driver: bridge
+
+volumes:
+  files:
+  db_data:

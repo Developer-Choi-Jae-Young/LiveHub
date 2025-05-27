@@ -1,0 +1,399 @@
+/* 기존 CSS에 추가 */
+.notice-list-page {
+  padding: 40px 0;
+  min-height: calc(100vh - 70px - 200px); /* 헤더, 푸터 높이 제외 */
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.notice-header {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.notice-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.notice-header p {
+  color: #666;
+  font-size: 16px;
+}
+
+.notice-search-bar {
+  margin-bottom: 20px;
+}
+
+.notice-search-bar form {
+  display: flex;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.notice-search-bar input {
+  flex: 1;
+  padding: 12px 15px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px 0 0 4px;
+  font-size: 14px;
+}
+
+.notice-search-bar button {
+  background-color: #ff3e3e;
+  color: white;
+  border: none;
+  border-radius: 0 4px 4px 0;
+  padding: 0 20px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.notice-search-bar button:hover {
+  background-color: #e63535;
+}
+
+.notice-sort {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+  gap: 10px;
+}
+
+.sort-button {
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 5px 10px;
+  transition: color 0.3s;
+}
+
+.sort-button:hover {
+  color: #ff3e3e;
+}
+
+.sort-button.active {
+  color: #ff3e3e;
+  font-weight: 600;
+}
+
+.notice-list {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.notice-list-header {
+  display: flex;
+  background-color: #f8f8f8;
+  padding: 15px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 1px solid #eee;
+}
+
+.notice-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notice-list li {
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.3s;
+}
+
+.notice-list li:last-child {
+  border-bottom: none;
+}
+
+.notice-list li:hover {
+  background-color: #f9f9f9;
+}
+
+.notice-list li.important {
+  background-color: #fff8f8;
+}
+
+.notice-item {
+  display: flex;
+  padding: 15px;
+  text-decoration: none;
+  color: #333;
+  align-items: center;
+}
+
+.notice-number {
+  width: 60px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.important-badge {
+  background-color: #ff3e3e;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notice-title {
+  flex: 1;
+  padding: 0 15px;
+}
+
+.notice-date {
+  width: 100px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.notice-views {
+  width: 80px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+  gap: 5px;
+}
+
+.page-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e0e0e0;
+  background-color: white;
+  color: #666;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.page-button:hover {
+  border-color: #ff3e3e;
+  color: #ff3e3e;
+}
+
+.page-button.active {
+  background-color: #ff3e3e;
+  border-color: #ff3e3e;
+  color: white;
+}
+
+.page-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 0;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 62, 62, 0.1);
+  border-radius: 50%;
+  border-top-color: #ff3e3e;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.no-results {
+  padding: 50px 0;
+  text-align: center;
+  color: #666;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 768px) {
+  .notice-date {
+    width: 80px;
+  }
+
+  .notice-views {
+    display: none;
+  }
+
+  .notice-list-header .notice-views {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  .notice-number {
+    width: 40px;
+  }
+
+  .notice-date {
+    width: 70px;
+    font-size: 12px;
+  }
+
+  .notice-item {
+    padding: 12px 10px;
+  }
+
+  .notice-header h1 {
+    font-size: 28px;
+  }
+
+  .notice-header p {
+    font-size: 14px;
+  }
+}
+
+
+.notice-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+}
+
+.create-button {
+  background-color: #ff3e3e;
+  color: white;
+  border: none;
+}
+
+.create-button:hover {
+  background-color: #e63535;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.edit-button {
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  padding: 5px 8px;
+  font-size: 12px;
+  margin-right: 5px;
+}
+
+.edit-button:hover {
+  background-color: #3a7bc8;
+}
+
+.delete-button {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.delete-button:hover {
+  background-color: #c0392b;
+}
+
+.notice-admin {
+  width: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+.notice-item {
+  display: flex;
+  padding: 15px;
+  align-items: center;
+  width: 100%;
+}
+
+.notice-title a {
+  color: #333;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.notice-title a:hover {
+  color: #ff3e3e;
+}
+
+/* 반응형 스타일 */
+@media (max-width: 768px) {
+  .notice-admin {
+    width: 60px;
+  }
+
+  .admin-button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .notice-actions-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .notice-sort {
+    width: 100%;
+  }
+
+  .create-button {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 576px) {
+  .notice-admin {
+    width: 50px;
+  }
+}
