@@ -26,12 +26,13 @@
 .check-id-button {
   color: white;
   margin-left: 8px;
-  padding: 10px 10px;
+  padding: 20px 17px;
   background-color: #ff3e3e;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.3s;
+  font-weight: 600;
 }
 
 .check-id-button:hover {

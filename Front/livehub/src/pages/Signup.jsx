@@ -197,6 +197,7 @@ function Signup() {
             <div className="form-group">
               <div className="input-with-icon">
                 <input
+                  style={{width:"75%"}}
                   type="text"
                   id="username"
                   name="username"
@@ -311,6 +312,7 @@ function Signup() {
             <div className="form-group terms-group">
               <label className="terms-label">
                 <input 
+                style={{width:"10%"}}
                   type="checkbox" 
                   checked={agreeTerms}
                   onChange={() => setAgreeTerms(!agreeTerms)}
