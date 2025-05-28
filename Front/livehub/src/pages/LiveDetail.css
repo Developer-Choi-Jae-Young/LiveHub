@@ -317,6 +317,7 @@
   flex-direction: column;
   position: sticky;
   top: 90px;
+  height: 725px;
 }
 
 .chat-header {
