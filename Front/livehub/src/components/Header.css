@@ -283,7 +283,7 @@
 }
 
 @media (max-width: 576px) {
-  .login-button, .signup-button {
+  .login-button, .signup-button, .about-user-button {
     padding: 6px 10px;
     font-size: 13px;
   }
