@@ -203,6 +203,7 @@
 @media (max-width: 992px) {
   .search-bar {
     max-width: 300px;
+    margin: 0 10px;
   }
 }
 
@@ -284,7 +285,7 @@
 
 @media (max-width: 576px) {
   .login-button, .signup-button, .about-user-button {
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 10px 2px;
+    font-size: 11px;
   }
 }
