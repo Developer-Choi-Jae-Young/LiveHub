@@ -23,10 +23,10 @@ function CategoryPage() {
         const params = new URLSearchParams({
           page: 0,
           size: 10,
-          search: searchQuery, // search 값 필요 시 반영
+          search: searchQuery == null ? '' : searchQuery, // search 값 필요 시 반영
           category: categories.find(data => data.id == category).name
         });
-
+        
         const response = await fetch(`${BASE_URL}/streaminfo/list?${params}`, {
           method: "GET",
           headers: {
