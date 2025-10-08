@@ -1,6 +1,7 @@
 package org.example.livehub.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.example.livehub.dto.request.InfoBoardListDto;
 import org.example.livehub.dto.request.UpdateInfoBoardDto;
 import org.example.livehub.dto.request.WriteInfoBoardDto;
 import org.example.livehub.dto.response.InfoBoardDto;
@@ -18,10 +19,8 @@ public class InfoBoardController {
     private final InfoBoardService infoBoardService;
 
     @GetMapping("/list")
-    public ResponseEntity<List<InfoBoardDto>> getList(@RequestParam(defaultValue = "0") int page,
-                                                      @RequestParam(defaultValue = "10") int size,
-                                                      @RequestParam(required = false, defaultValue = "") String search) {
-        return new ResponseEntity<>(infoBoardService.selectInfoBoardList(page, size, search), HttpStatus.OK);
+    public ResponseEntity<List<InfoBoardDto>> getList(@ModelAttribute InfoBoardListDto infoBoardListDto) {
+        return new ResponseEntity<>(infoBoardService.selectInfoBoardList(infoBoardListDto), HttpStatus.OK);
     }
 
     @PostMapping("/write")

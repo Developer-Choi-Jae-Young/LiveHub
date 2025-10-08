@@ -1,6 +1,7 @@
 package org.example.livehub.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.example.livehub.dto.request.StreamInfoListDto;
 import org.example.livehub.dto.response.StreamInfoDto;
 import org.example.livehub.dto.response.StreamInfoViewDto;
 import org.example.livehub.service.StreamInfoService;
@@ -17,11 +18,8 @@ public class StreamInfoController {
     private final StreamInfoService streamInfoService;
 
     @GetMapping("/list")
-    public ResponseEntity<List<StreamInfoDto>> selectStreamInfoList(@RequestParam(required = false, defaultValue = "") String category,
-                                                                    @RequestParam(required = false, defaultValue = "") String search,
-                                                                    @RequestParam(defaultValue = "0") int page,
-                                                                    @RequestParam(defaultValue = "10") int size) {
-        return new ResponseEntity<>(streamInfoService.selectStreamInfoList(category, search, page, size), HttpStatus.OK);
+    public ResponseEntity<List<StreamInfoDto>> selectStreamInfoList(@ModelAttribute StreamInfoListDto streamInfoListDto) {
+        return new ResponseEntity<>(streamInfoService.selectStreamInfoList(streamInfoListDto), HttpStatus.OK);
     }
 
     @GetMapping("/view/{id}")

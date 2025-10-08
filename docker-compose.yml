@@ -22,7 +22,9 @@ services:
     ports:
       - 8081:8081
     depends_on:
-      - db
+      db:
+        condition: service_healthy # db 서비스가 healthy 상태가 될 때까지 대기
+    restart: on-failure # 컨테이너가 실패하면 재시작
     environment:
       - DB_HOST=db
       - DB_PORT=3306
@@ -47,10 +49,15 @@ services:
       - db_data:/var/lib/mysql
     networks:
       - app_network
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   app_network:
-    #driver: bridge
+    driver: bridge
 
 volumes:
   files:

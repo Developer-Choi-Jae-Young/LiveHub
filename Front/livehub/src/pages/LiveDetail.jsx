@@ -7,6 +7,16 @@
   import { Client } from '@stomp/stompjs';
   import SockJS from 'sockjs-client';
 
+  const handleCopyClipBoard = async () => {
+    try {
+      const path = location.origin + location.pathname
+      await navigator.clipboard.writeText(path);
+      alert("클리보드에 복사가 완료되었습니다.");
+    } catch (e) {
+      alert("클립보드에 복사를 실패하였습니다.");
+    }
+  };
+
   // HLS 플레이어 컴포넌트
   const HLSPlayer = ({ stream }) => {
     const videoRef = useRef(null);
@@ -340,13 +350,10 @@
                     >
                       {isFollowing ? '팔로잉' : '팔로우'}
                     </button>
-                    <button className="action-button">
+                    <button className="action-button" onClick={handleCopyClipBoard}>
                       <i className="fas fa-share"></i> 공유
                     </button>
-                    <button className="action-button">
-                      <i className="fas fa-heart"></i> 좋아요
-                    </button>
-                    <div className="more-actions">
+                    {/* <div className="more-actions">
                       <button className="action-button">
                         <i className="fas fa-ellipsis-h"></i>
                       </button>
@@ -354,7 +361,7 @@
                         <button><i className="fas fa-flag"></i> 신고하기</button>
                         <button><i className="fas fa-volume-mute"></i> 차단하기</button>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                 </div>
 

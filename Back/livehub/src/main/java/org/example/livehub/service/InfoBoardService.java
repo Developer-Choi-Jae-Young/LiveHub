@@ -2,11 +2,14 @@ package org.example.livehub.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.livehub.dto.request.InfoBoardListDto;
 import org.example.livehub.dto.request.UpdateInfoBoardDto;
 import org.example.livehub.dto.request.WriteInfoBoardDto;
 import org.example.livehub.dto.response.InfoBoardDto;
+import org.example.livehub.dto.response.StreamInfoDto;
 import org.example.livehub.entity.InfoBoard;
 import org.example.livehub.repository.InfoBoardRepository;
+import org.example.livehub.repository.custom.InfoBoardCustomRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,19 +24,26 @@ import java.util.List;
 @Slf4j
 public class InfoBoardService {
     private final InfoBoardRepository infoBoardRepository;
+    private final InfoBoardCustomRepository infoBoardCustomRepository;
 
-    public List<InfoBoardDto> selectInfoBoardList(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createDate"));
-        Page<InfoBoard> pageResult;
-
-        if (search == null || search.trim().isEmpty()) {
-            pageResult = infoBoardRepository.findAllByIsDel(pageable, "N");
-        } else {
-            pageResult = infoBoardRepository.findAllByIsDelAndTitleContaining(pageable, "N", search);
-        }
-
-        return pageResult.map(entity -> InfoBoardDto.builder().
-                id(entity.getId())
+    public List<InfoBoardDto> selectInfoBoardList(InfoBoardListDto infoBoardListDto) {
+//        Pageable pageable = PageRequest.of(infoBoardListDto.getPage(), infoBoardListDto.getSize(), Sort.by(Sort.Direction.DESC, "createDate"));
+//        Page<InfoBoard> pageResult;
+//
+//        if (infoBoardListDto.getSearch() == null || infoBoardListDto.getSearch().trim().isEmpty()) {
+//            pageResult = infoBoardRepository.findAllByIsDel(pageable, "N");
+//        } else {
+//            pageResult = infoBoardRepository.findAllByIsDelAndTitleContaining(pageable, "N", infoBoardListDto.getSearch());
+//        }
+//
+//        return pageResult.map(entity -> InfoBoardDto.builder().
+//                id(entity.getId())
+//                .title(entity.getTitle())
+//                .important(entity.getIsImportant())
+//                .views(entity.getViewCount())
+//                .date(entity.getCreateDate()).content(entity.getContents())
+//                .build()).toList();
+        return infoBoardCustomRepository.findAll(infoBoardListDto).stream().map(entity -> InfoBoardDto.builder().                 id(entity.getId())
                 .title(entity.getTitle())
                 .important(entity.getIsImportant())
                 .views(entity.getViewCount())

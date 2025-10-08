@@ -7,38 +7,42 @@ import "slick-carousel/slick/slick-theme.css";
 import { useCategory } from '../context/CategoryContext';
 import BASE_URL from '../config';
 
+let bannerData = [];
 
-// 배너 데이터 (실제로는 API에서 가져와야 함)
-const bannerData = [
-  {
-    id: 1,
-    title: '신규 회원 가입 이벤트',
-    description: '지금 가입하면 프리미엄 1개월 무료!',
-    imageUrl: 'https://picsum.photos/seed/banner1/1200/400',
-    link: '/notice/1'
-  },
-  {
-    id: 2,
-    title: '인기 스트리머 특집',
-    description: '이번 주 가장 인기있는 스트리머를 만나보세요',
-    imageUrl: 'https://picsum.photos/seed/banner2/1200/400',
-    link: '/notice/1'
-  },
-  {
-    id: 3,
-    title: '게임 토너먼트 생중계',
-    description: '연말 최고의 게임 대회를 놓치지 마세요',
-    imageUrl: 'https://picsum.photos/seed/banner3/1200/400',
-    link: '/notice/1'
-  },
-  {
-    id: 4,
-    title: '모바일 앱 출시',
-    description: '언제 어디서나 좋아하는 방송을 시청하세요',
-    imageUrl: 'https://picsum.photos/seed/banner4/1200/400',
-    link: '/notice/1'
+const fetchNotices = async (page = 1, search = "", sort = "date", order = "desc") => {
+  const serverPage = page - 1
+
+  const params = new URLSearchParams({
+    page: serverPage.toString(),
+    size: 10,
+    sort: sort,
+    order: order,
+    important: 'Y'
+  })
+
+  try {
+    const response = await fetch(`${BASE_URL}/infoboard/list?${params}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    })
+
+    if (response.ok) {
+      const data = await response.json()
+      bannerData = data
+      bannerData.map((temp) => {
+        temp.link = '/notice/' + temp.id
+        temp.imageUrl = 'https://picsum.photos/seed/banner1/1200/400'
+      })
+    } else {
+      console.error("공지사항 로딩 실패")
+    }
+  } catch (error) {
+    console.error("공지사항을 불러오는 중 오류가 발생했습니다:", error)
   }
-];
+}
 
 // 배너 컴포넌트
 const Banner = ({ banner }) => {
@@ -97,7 +101,7 @@ function Home() {
         results.forEach(({ category, streams }) => {
           streamsByCategory[category] = streams;
         });
-  
+
         setCategoryStreams(streamsByCategory);
       } catch (error) {
         console.error("카테고리별 방송을 불러오는 중 오류 발생:", error);
@@ -105,6 +109,7 @@ function Home() {
     };
   
     fetchHomeLiveList();
+    fetchNotices();
   }, []);
   
 

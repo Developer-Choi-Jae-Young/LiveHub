@@ -2,6 +2,7 @@ package org.example.livehub.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.livehub.dto.request.StreamInfoListDto;
 import org.example.livehub.dto.response.StreamInfoDto;
 import org.example.livehub.dto.response.StreamInfoViewDto;
 import org.example.livehub.entity.Category;
@@ -9,6 +10,7 @@ import org.example.livehub.entity.StreamInfo;
 import org.example.livehub.entity.Users;
 import org.example.livehub.repository.StreamInfoRepository;
 import org.example.livehub.repository.UsersRepository;
+import org.example.livehub.repository.custom.StreamInfoCustomRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -25,12 +27,14 @@ public class StreamInfoService {
     private final StreamInfoRepository streamInfoRepository;
     private final UsersRepository usersRepository;
     private final NotificationService notificationService;
+    private final StreamInfoCustomRepository streamInfoCustomRepository;
 
-    public List<StreamInfoDto> selectStreamInfoList(String category, String search, int page, int size) {
+    public List<StreamInfoDto> selectStreamInfoList(StreamInfoListDto streamInfoListDto) {
         List<StreamInfoDto> streamInfoDtoList = null;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "viewCount"));
 
-        if(category.isEmpty() && search.isEmpty()) {
+        Pageable pageable = PageRequest.of(streamInfoListDto.getPage(), streamInfoListDto.getSize(), Sort.by(Sort.Direction.DESC, "viewCount"));
+        /*
+        if(streamInfoListDto.getCategory().isEmpty() && streamInfoListDto.getSearch().isEmpty()) {
             streamInfoDtoList = streamInfoRepository.findAllByIsLiveOrderByViewCountDesc("Y", pageable).stream().map(entity -> StreamInfoDto.builder()
                             .id(entity.getId())
                             .title(entity.getUsers().getStreamRoomTitle())
@@ -38,16 +42,16 @@ public class StreamInfoService {
                             .streamerName(entity.getUsers().getUserId())
                             .viewers(entity.getViewCount())
                             .build()).toList();
-        } else if(category.isEmpty() && !search.isEmpty()) {
-            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_StreamRoomTitle("Y", search, pageable).stream().map(entity -> StreamInfoDto.builder()
+        } else if(streamInfoListDto.getCategory().isEmpty() && !streamInfoListDto.getSearch().isEmpty()) {
+            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_StreamRoomTitle("Y", streamInfoListDto.getSearch(), pageable).stream().map(entity -> StreamInfoDto.builder()
                     .id(entity.getId())
                     .title(entity.getUsers().getStreamRoomTitle())
                     .category(entity.getUsers().getCategory().getContents())
                     .streamerName(entity.getUsers().getUserId())
                     .viewers(entity.getViewCount())
                     .build()).toList();
-        } else if(!category.isEmpty() && search.isEmpty()) {
-            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_Category_Contents("Y", category, pageable).stream().map(entity -> StreamInfoDto.builder()
+        } else if(!streamInfoListDto.getCategory().isEmpty() && streamInfoListDto.getSearch().isEmpty()) {
+            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_Category_Contents("Y", streamInfoListDto.getCategory(), pageable).stream().map(entity -> StreamInfoDto.builder()
                     .id(entity.getId())
                     .title(entity.getUsers().getStreamRoomTitle())
                     .category(entity.getUsers().getCategory().getContents())
@@ -55,14 +59,22 @@ public class StreamInfoService {
                     .viewers(entity.getViewCount())
                     .build()).toList();
         } else {
-            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_Category_ContentsAndUsers_StreamRoomTitle("Y", category, search, pageable).stream().map(entity -> StreamInfoDto.builder()
+            streamInfoDtoList = streamInfoRepository.findAllByIsLiveAndUsers_Category_ContentsAndUsers_StreamRoomTitle("Y", streamInfoListDto.getCategory(), streamInfoListDto.getSearch(), pageable).stream().map(entity -> StreamInfoDto.builder()
                     .id(entity.getId())
                     .title(entity.getUsers().getStreamRoomTitle())
                     .category(entity.getUsers().getCategory().getContents())
                     .streamerName(entity.getUsers().getUserId())
                     .viewers(entity.getViewCount())
                     .build()).toList();
-        }
+        }*/
+
+        streamInfoDtoList = streamInfoCustomRepository.findAll(streamInfoListDto).stream().map(entity -> StreamInfoDto.builder()
+                .id(entity.getId())
+                .title(entity.getUsers().getStreamRoomTitle())
+                .category(entity.getUsers().getCategory().getContents())
+                .streamerName(entity.getUsers().getUserId())
+                .viewers(entity.getViewCount())
+                .build()).toList();
 
         return streamInfoDtoList;
     }
