@@ -24,7 +24,7 @@ public class InfoBoard {
     @CreationTimestamp
     private Date createDate;
     private int viewCount;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private Users users;
 

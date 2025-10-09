@@ -14,7 +14,8 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
-import static org.example.livehub.entity.QInfoBoard.infoBoard;
+import static org.example.livehub.entity.QUsers.users;
+import static org.example.livehub.entity.QCategory.category;
 import static org.example.livehub.entity.QStreamInfo.streamInfo;
 
 @Repository
@@ -27,6 +28,8 @@ public class StreamInfoCustomRepositoryImpl implements StreamInfoCustomRepositor
         // 1. 콘텐츠 쿼리 (데이터 목록 조회)
         List<StreamInfo> content = jpaQueryFactory
                 .selectFrom(streamInfo)
+                .join(streamInfo.users, users).fetchJoin()
+                .join(streamInfo.users.category, category).fetchJoin()
                 .where(
                         searchTitle(streamInfoListDto.getSearch()),
                         categoryContents(streamInfoListDto.getCategory()),
