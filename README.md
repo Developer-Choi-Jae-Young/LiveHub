@@ -24,7 +24,8 @@ LiveHub는 사용자가 실시간으로 방송을 송출하고, 녹화된 VOD를
 
 ## ⚙️ 시스템 아키텍처
 
-![LiveHub System Architecture](https://i.imgur.com/your-architecture-image.png)  LiveHub의 시스템 아키텍처는 크게 **애플리케이션 서버**, **미디어 서버**, **데이터베이스** 세 부분으로 구성됩니다.
+![LiveHub System Architecture](아키텍처.png)
+LiveHub의 시스템 아키텍처는 크게 **애플리케이션 서버**, **미디어 서버**, **데이터베이스** 세 부분으로 구성됩니다.
 
 1.  **스트리머 (User)**: OBS와 같은 방송 프로그램을 통해 RTMP 프로토콜로 미디어 서버에 영상 데이터를 전송합니다.
 2.  **Nginx-RTMP (Media Server)**:
