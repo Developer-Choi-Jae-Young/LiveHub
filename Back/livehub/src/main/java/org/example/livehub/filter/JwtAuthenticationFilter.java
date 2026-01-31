@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.livehub.dto.request.LoginDto;
 import org.example.livehub.entity.UserDetailsImpl;
 import org.example.livehub.service.JwtService;
+import org.example.livehub.util.CookieUtil;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -57,25 +58,12 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         String role = userDetails.getRole();
 
         // Access Token 생성 (1시간 유효)
-        String accessToken = jwtToken.createAccessToken(userId, id, name, role,60 * 60 * 1000L);
+        String accessToken = jwtToken.createAccessToken(userId, id, name, role);
         // Refresh Token 생성 (7일 유효)
-        String refreshToken = jwtToken.createRefreshToken(userId, id, name, role,60 * 60 * 24 * 7 * 1000L);
+        String refreshToken = jwtToken.createRefreshToken(userId, id, name, role);
 
-        // Access Token 쿠키 설정
-        Cookie accessTokenCookie = new Cookie("accessToken", accessToken);
-        accessTokenCookie.setPath("/");
-        accessTokenCookie.setHttpOnly(true);
-        accessTokenCookie.setMaxAge(60 * 60); // 1시간 동안 유효
-
-        // Refresh Token 쿠키 설정
-        Cookie refreshTokenCookie = new Cookie("refreshToken", refreshToken);
-        refreshTokenCookie.setPath("/");
-        refreshTokenCookie.setHttpOnly(true);
-        refreshTokenCookie.setMaxAge(60 * 60 * 24 * 30); // 30일 동안 유효
-
-        // 응답에 쿠키 추가
-        response.addCookie(accessTokenCookie);
-        response.addCookie(refreshTokenCookie);
+        // 보안 쿠키 추가
+        CookieUtil.addAuthCookies(response, accessToken, refreshToken);
     }
 
     @Override

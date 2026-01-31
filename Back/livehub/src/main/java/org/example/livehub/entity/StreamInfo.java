@@ -12,6 +12,10 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "stream_info", indexes = {
+    @Index(name = "idx_is_live", columnList = "isLive"),
+    @Index(name = "idx_view_count", columnList = "viewCount")
+})
 public class StreamInfo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -2,12 +2,15 @@ package org.example.livehub.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.dto.request.StreamInfoListDto;
 import org.example.livehub.dto.response.StreamInfoDto;
 import org.example.livehub.dto.response.StreamInfoViewDto;
 import org.example.livehub.entity.Category;
 import org.example.livehub.entity.StreamInfo;
 import org.example.livehub.entity.Users;
+import org.example.livehub.exception.StreamInfoNotFoundException;
+import org.example.livehub.exception.UserNotFoundException;
 import org.example.livehub.repository.StreamInfoRepository;
 import org.example.livehub.repository.UsersRepository;
 import org.example.livehub.repository.custom.StreamInfoCustomRepository;
@@ -80,31 +83,35 @@ public class StreamInfoService {
     }
 
     @Transactional
-    public boolean save(String streamKey) {
-        boolean returnValue = false;
-
-        Users userEntity = usersRepository.findByStreamKeyAndIsDel(streamKey ,"N").orElseThrow(()->new RuntimeException("User Not Found"));
+    public void save(String streamKey) {
+        // 비관적 락으로 동시성 문제 방지
+        Users userEntity = usersRepository.findByStreamKeyAndIsDelWithLock(streamKey, AppConstants.YesNo.NO)
+            .orElseThrow(() -> new UserNotFoundException("User not found with streamKey: " + streamKey));
+        
         StreamInfo streamInfoEntity = userEntity.getStreamInfo();
         if(streamInfoEntity == null) {
-            StreamInfo newStreamInfoEntity = StreamInfo.builder().viewCount(0).isLive("Y").startedAt(LocalDateTime.now()).build();
+            StreamInfo newStreamInfoEntity = StreamInfo.builder()
+                .viewCount(0)
+                .isLive(AppConstants.StreamStatus.LIVE)
+                .startedAt(LocalDateTime.now())
+                .build();
             streamInfoRepository.save(newStreamInfoEntity);
             userEntity.setStreamInfo(newStreamInfoEntity);
+            log.info("Created new StreamInfo for user: {}", streamKey);
         } else {
-            streamInfoEntity.setIsLive("Y");
+            streamInfoEntity.setIsLive(AppConstants.StreamStatus.LIVE);
             streamInfoEntity.setViewCount(0);
             streamInfoEntity.setStartedAt(LocalDateTime.now());
+            log.info("Restarted stream for user: {}", streamKey);
 
             notificationService.saveNotification(userEntity.getUserId(), userEntity.getUserId() + "님의 라이브가 시작되었습니다.");
         }
-
-        returnValue = true;
-
-        return returnValue;
     }
 
     @Transactional
     public StreamInfoViewDto selectStreamInfoView(int id) {
-        StreamInfo streamInfoEntity = streamInfoRepository.findById(id).orElseThrow(() -> new RuntimeException("Not Found StreamInfo"));
+        StreamInfo streamInfoEntity = streamInfoRepository.findById(id)
+            .orElseThrow(() -> new StreamInfoNotFoundException("StreamInfo not found with id: " + id));
         Users userEntity = streamInfoEntity.getUsers();
         Category categoryEntity = userEntity.getCategory();
 
@@ -124,27 +131,30 @@ public class StreamInfoService {
     }
 
     @Transactional
-    public boolean liveOff(String streamKey) {
-        boolean returnValue = false;
-        Users usersEntity = usersRepository.findByStreamKeyAndIsDel(streamKey, "N").orElseThrow(() -> new RuntimeException("Not Found Users"));
-
-        if(usersEntity != null) {
-            usersEntity.getStreamInfo().setIsLive("N");
-            returnValue = true;
-        }
-
-        return returnValue;
+    public void liveOff(String streamKey) {
+        Users usersEntity = usersRepository.findByStreamKeyAndIsDel(streamKey, AppConstants.YesNo.NO)
+            .orElseThrow(() -> new UserNotFoundException("User not found with streamKey: " + streamKey));
+        
+        usersEntity.getStreamInfo().setIsLive(AppConstants.StreamStatus.OFFLINE);
+        log.info("Stream ended for user: {}", streamKey);
     }
 
     @Transactional
     public void incrementViewCount(int id) {
-        StreamInfo streamInfoEntity = streamInfoRepository.findById(id).orElseThrow(() -> new RuntimeException("Not Fount StreamInfo"));
-        streamInfoEntity.setViewCount(streamInfoEntity.getViewCount() + 1);
+        int updatedRows = streamInfoRepository.incrementViewCountAtomic(id);
+        if (updatedRows == 0) {
+            throw new StreamInfoNotFoundException("StreamInfo not found with id: " + id);
+        }
+        log.debug("Incremented viewCount for streamInfo id: {}", id);
     }
 
     @Transactional
     public void decrementViewCount(int id) {
-        StreamInfo streamInfoEntity = streamInfoRepository.findById(id).orElseThrow(() -> new RuntimeException("Not Fount StreamInfo"));
-        streamInfoEntity.setViewCount(streamInfoEntity.getViewCount() - 1);
+        int updatedRows = streamInfoRepository.decrementViewCountAtomic(id);
+        if (updatedRows == 0) {
+            // StreamInfo가 없거나 viewCount가 이미 0인 경우
+            log.warn("Failed to decrement viewCount for streamInfo id: {} (not found or already 0)", id);
+        }
+        log.debug("Decremented viewCount for streamInfo id: {}", id);
     }
 }

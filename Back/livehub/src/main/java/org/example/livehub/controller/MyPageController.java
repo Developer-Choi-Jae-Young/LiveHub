@@ -21,7 +21,8 @@ public class MyPageController {
 
     @PostMapping("/modify/streaminfo")
     public ResponseEntity<String> updateStreamInfo(@RequestBody StreamInfoDto streamInfoDto) {
-        return new ResponseEntity<>(userDetailsService.updateStreamInfo(streamInfoDto), HttpStatus.OK);
+        userDetailsService.updateStreamInfo(streamInfoDto);
+        return new ResponseEntity<>("수정하였습니다.", HttpStatus.OK);
     }
 
     @PostMapping("/modify/profile")

@@ -62,10 +62,7 @@ public class HlsController {
 
     @PostMapping("/done")
     public ResponseEntity<?> done(@RequestParam("name") String streamKey) {
-        if(streamInfoService.liveOff(streamKey)) {
-            return ResponseEntity.ok().build();
-        } else {
-            return ResponseEntity.badRequest().build();
-        }
+        streamInfoService.liveOff(streamKey);
+        return ResponseEntity.ok().build();
     }
 }

@@ -26,6 +26,7 @@ public class NotificationController {
 
     @PostMapping("/readall")
     public ResponseEntity<Boolean> readAll(Authentication authentication) {
-        return new ResponseEntity<>(notificationService.readAll(authentication.getName()), HttpStatus.OK);
+        notificationService.readAll(authentication.getName());
+        return new ResponseEntity<>(true, HttpStatus.OK);
     }
 }

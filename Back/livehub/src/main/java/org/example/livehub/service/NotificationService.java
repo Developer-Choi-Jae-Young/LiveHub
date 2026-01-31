@@ -1,6 +1,8 @@
 package org.example.livehub.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.dto.response.NotificationDto;
 import org.example.livehub.entity.Notification;
 import org.example.livehub.entity.Users;
@@ -12,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class NotificationService {
@@ -21,32 +24,68 @@ public class NotificationService {
     private final SseService sseService;
 
     @Transactional
-    public void saveNotification(String userId ,String message) {
-       Notification notificationEntity = Notification.builder().isRead("N").contents(message).notificationType(NotificationType.LIVE).build();
-       Users userEntity = userDetailsService.findByUserId(userId);
-
-        for(Users entity : favoriteService.selectByStreamInfo(userEntity.getStreamInfo())) {
-            Notification result = notificationRepository.save(notificationEntity);
-            entity.setNotification(result);
-            if(result != null) {
-                sseService.notifyMessage(entity.getUserId() ,NotificationDto.builder().message(result.getContents()).id(result.getId()).read(Objects.equals(result.getIsRead(), "Y")).type(String.valueOf(result.getNotificationType())).build());
+    public void saveNotification(String userId, String message) {
+        Users userEntity = userDetailsService.findByUserId(userId);
+        
+        // 팔로워 목록 조회 (한 번에 조회)
+        List<Users> followers = favoriteService.selectByStreamInfo(userEntity.getStreamInfo());
+        
+        if (followers.isEmpty()) {
+            log.debug("No followers to notify for stream: {}", userId);
+            return;
+        }
+        
+        // 각 팔로워에게 알림 생성 및 전송
+        for (Users follower : followers) {
+            Notification notification = Notification.builder()
+                .isRead(AppConstants.YesNo.NO)
+                .contents(message)
+                .notificationType(NotificationType.LIVE)
+                .users(follower)
+                .build();
+            
+            Notification savedNotification = notificationRepository.save(notification);
+            
+            // SSE로 실시간 알림 전송
+            try {
+                NotificationDto notificationDto = NotificationDto.builder()
+                    .message(savedNotification.getContents())
+                    .id(savedNotification.getId())
+                    .read(AppConstants.YesNo.isYes(savedNotification.getIsRead()))
+                    .type(savedNotification.getNotificationType().name())
+                    .build();
+                
+                sseService.notifyMessage(follower.getUserId(), notificationDto);
+            } catch (Exception e) {
+                log.error("Failed to send SSE notification to user: {}", follower.getUserId(), e);
+                // SSE 전송 실패해도 알림은 DB에 저장되므로 계속 진행
             }
         }
+        
+        log.info("Sent {} notifications for stream: {}", followers.size(), userId);
     }
 
     public List<NotificationDto> selectNotificationList(String userId) {
-        return notificationRepository.findAllByUsers(userDetailsService.findByUserId(userId)).stream().map(entity -> NotificationDto.builder().message(entity.getContents()).id(entity.getId()).read(Objects.equals(entity.getIsRead(), "Y")).type(String.valueOf(entity.getNotificationType())).build()).toList();
+        Users userEntity = userDetailsService.findByUserId(userId);
+        
+        return notificationRepository.findAllByUsers(userEntity).stream()
+            .map(entity -> NotificationDto.builder()
+                .message(entity.getContents())
+                .id(entity.getId())
+                .read(AppConstants.YesNo.isYes(entity.getIsRead()))
+                .type(entity.getNotificationType().name())
+                .build())
+            .toList();
     }
 
     @Transactional
-    public boolean readAll(String userId) {
-        boolean returnValue = false;
+    public void readAll(String userId) {
         Users userEntity = userDetailsService.findByUserId(userId);
-        for( Notification notification : notificationRepository.findAllByUsers(userEntity) ) {
-            notification.setIsRead("Y");
-        }
-
-        returnValue = true;
-        return returnValue;
+        List<Notification> notifications = notificationRepository.findAllByUsers(userEntity);
+        
+        // Batch update로 변경 권장
+        notifications.forEach(notification -> notification.setIsRead(AppConstants.YesNo.YES));
+        
+        log.info("Marked {} notifications as read for user: {}", notifications.size(), userId);
     }
 }

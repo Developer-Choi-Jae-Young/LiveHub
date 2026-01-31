@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.livehub.entity.UserDetailsImpl;
 import org.example.livehub.entity.Users;
 import org.example.livehub.service.JwtService;
+import org.example.livehub.util.CookieUtil;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -56,13 +57,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 long id = jwtToken.getId(refreshToken);
                 String name = jwtToken.getName(refreshToken);
                 String role = jwtToken.getRole(refreshToken);
-                String newAccessToken = jwtToken.createAccessToken(userId, id, name, role,60 * 60 * 1000L); // 새로운 액세스 토큰 생성
+                String newAccessToken = jwtToken.createAccessToken(userId, id, name, role); // 새로운 액세스 토큰 생성
 
-                Cookie accessTokenCookie = new Cookie("accessToken", newAccessToken);
-                accessTokenCookie.setPath("/");
-                accessTokenCookie.setHttpOnly(true);
-                accessTokenCookie.setMaxAge(60 * 60); // 1시간 동안 유효
-                response.addCookie(accessTokenCookie);
+                // 새로운 액세스 토큰을 보안 쿠키로 추가
+                CookieUtil.addSecureCookie(response, "accessToken", newAccessToken, 60 * 60);
 
                 UserDetailsImpl userDetailsImpl = new UserDetailsImpl(Users.builder().userId(jwtToken.getUserId(newAccessToken)).role(jwtToken.getRole(newAccessToken)).build());
                 Authentication authToken = new UsernamePasswordAuthenticationToken(userDetailsImpl, null, userDetailsImpl.getAuthorities());
