@@ -28,7 +28,10 @@ public class HlsController {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=playlist.m3u8");
         headers.setContentType(MediaType.parseMediaType("application/vnd.apple.mpegurl"));
-        return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(resource);
     }
 
     @GetMapping("/{streamKey}/{tsName}.ts")
@@ -39,13 +42,16 @@ public class HlsController {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + tsName);
         headers.setContentType(MediaType.parseMediaType(MediaType.APPLICATION_OCTET_STREAM_VALUE));
-        return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(resource);
     }
 
     @GetMapping("/file/{streamKey}/{fileName}")
     public ResponseEntity<Resource> getHlsFile(@PathVariable String streamKey, @PathVariable String fileName) throws IOException {
         Resource resource = hlsService.getVideoRes(fileName, streamKey);
-        return new ResponseEntity<>(resource, HttpStatus.OK);
+        return ResponseEntity.ok(resource);
     }
 
     @GetMapping("/convert")

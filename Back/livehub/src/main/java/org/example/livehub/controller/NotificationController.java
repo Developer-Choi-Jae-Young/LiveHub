@@ -21,12 +21,13 @@ public class NotificationController {
 
     @GetMapping("/list")
     public ResponseEntity<List<NotificationDto>> selectList(Authentication authentication) {
-        return new ResponseEntity<>(notificationService.selectNotificationList(authentication.getName()), HttpStatus.OK);
+        List<NotificationDto> notifications = notificationService.selectNotificationList(authentication.getName());
+        return ResponseEntity.ok(notifications);
     }
 
     @PostMapping("/readall")
-    public ResponseEntity<Boolean> readAll(Authentication authentication) {
+    public ResponseEntity<Void> readAll(Authentication authentication) {
         notificationService.readAll(authentication.getName());
-        return new ResponseEntity<>(true, HttpStatus.OK);
+        return ResponseEntity.ok().build();
     }
 }

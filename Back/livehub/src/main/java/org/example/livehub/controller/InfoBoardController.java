@@ -6,7 +6,6 @@ import org.example.livehub.dto.request.UpdateInfoBoardDto;
 import org.example.livehub.dto.request.WriteInfoBoardDto;
 import org.example.livehub.dto.response.InfoBoardDto;
 import org.example.livehub.service.InfoBoardService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,31 +19,37 @@ public class InfoBoardController {
 
     @GetMapping("/list")
     public ResponseEntity<List<InfoBoardDto>> getList(@ModelAttribute InfoBoardListDto infoBoardListDto) {
-        return new ResponseEntity<>(infoBoardService.selectInfoBoardList(infoBoardListDto), HttpStatus.OK);
+        List<InfoBoardDto> infoBoardList = infoBoardService.selectInfoBoardList(infoBoardListDto);
+        return ResponseEntity.ok(infoBoardList);
     }
 
     @PostMapping("/write")
     public ResponseEntity<String> saveInfoBoard(@RequestBody WriteInfoBoardDto writeInfoBoardDto) {
-        return new ResponseEntity<>(infoBoardService.saveInfoBoard(writeInfoBoardDto), HttpStatus.OK);
+        String result = infoBoardService.saveInfoBoard(writeInfoBoardDto);
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/count")
     public ResponseEntity<Integer> getListCount() {
-        return new ResponseEntity<>(infoBoardService.selectInfoBoardListCount(), HttpStatus.OK);
+        int count = infoBoardService.selectInfoBoardListCount();
+        return ResponseEntity.ok(count);
     }
 
     @PostMapping("/delete/{id}")
     public ResponseEntity<Boolean> deleteInfoBoard(@PathVariable long id) {
-        return new ResponseEntity<>(infoBoardService.deleteInfoBoard(id), HttpStatus.OK);
+        boolean result = infoBoardService.deleteInfoBoard(id);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/view/{id}")
     public ResponseEntity<InfoBoardDto> selectInfoBoard(@PathVariable long id) {
-        return new ResponseEntity<>(infoBoardService.selectInfoBoard(id), HttpStatus.OK);
+        InfoBoardDto infoBoardDto = infoBoardService.selectInfoBoard(id);
+        return ResponseEntity.ok(infoBoardDto);
     }
 
     @PostMapping("/update/{id}")
     public ResponseEntity<Boolean> updateInfoBoard(@PathVariable long id, @RequestBody UpdateInfoBoardDto updateInfoBoardDto) {
-        return new ResponseEntity<>(infoBoardService.updateInfoBoard(id, updateInfoBoardDto), HttpStatus.OK);
+        boolean result = infoBoardService.updateInfoBoard(id, updateInfoBoardDto);
+        return ResponseEntity.ok(result);
     }
 }

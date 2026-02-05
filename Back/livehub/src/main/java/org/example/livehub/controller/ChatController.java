@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.livehub.dto.request.ChatDto;
 import org.example.livehub.dto.response.ChatMessageDto;
 import org.example.livehub.service.StreamInfoService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -18,19 +19,26 @@ public class ChatController {
 
     @MessageMapping("/chat/send/{chatRoomId}")
     @SendTo("/topic/chat/{chatRoomId}")
-    public ChatMessageDto sendMsg(ChatDto data, @DestinationVariable Long chatRoomId){
-        return ChatMessageDto.builder().message(data.getMessage()).userName(data.getUserName()).build();
+    public ChatMessageDto sendMsg(ChatDto data, @DestinationVariable int chatRoomId) {
+        return ChatMessageDto.builder()
+                .message(data.getMessage())
+                .userName(data.getUserName())
+                .build();
     }
 
     @MessageMapping("/chat/enter/{chatRoomId}")
     @SendTo("/topic/chat/{chatRoomId}")
     public ChatMessageDto enterChat(@DestinationVariable int chatRoomId, ChatDto data) {
         streamInfoService.incrementViewCount(chatRoomId);
-        return ChatMessageDto.builder().message(data.getMessage()).userName(data.getUserName()).build();
+        return ChatMessageDto.builder()
+                .message(data.getMessage())
+                .userName(data.getUserName())
+                .build();
     }
 
     @PostMapping("/chatting/leave/{id}")
-    public void leaveChat(@PathVariable int id) {
+    public ResponseEntity<Void> leaveChat(@PathVariable int id) {
         streamInfoService.decrementViewCount(id);
+        return ResponseEntity.ok().build();
     }
 }

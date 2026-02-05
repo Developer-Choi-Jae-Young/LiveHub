@@ -23,28 +23,27 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @Slf4j
 public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
-    private  final JwtService jwtToken;
-    private  final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final AuthenticationManager authenticationManager;
+
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response)
             throws AuthenticationException {
-        try{
-            log.info("Authentication Filter");
+        try {
+            log.debug("Attempting authentication");
             ObjectMapper om = new ObjectMapper();
             LoginDto user = om.readValue(request.getInputStream(), LoginDto.class);
 
             String username = user.getUserId();
             String password = user.getPassword();
 
-            UsernamePasswordAuthenticationToken authRequest = new UsernamePasswordAuthenticationToken(username,password);
+            UsernamePasswordAuthenticationToken authRequest = new UsernamePasswordAuthenticationToken(username, password);
 
             return authenticationManager.authenticate(authRequest);
+        } catch (IOException e) {
+            log.error("Failed to parse authentication request", e);
+            throw new RuntimeException("Authentication request parsing failed", e);
         }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return null;
     }
 
     @Override
@@ -58,9 +57,9 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         String role = userDetails.getRole();
 
         // Access Token 생성 (1시간 유효)
-        String accessToken = jwtToken.createAccessToken(userId, id, name, role);
+        String accessToken = jwtService.createAccessToken(userId, id, name, role);
         // Refresh Token 생성 (7일 유효)
-        String refreshToken = jwtToken.createRefreshToken(userId, id, name, role);
+        String refreshToken = jwtService.createRefreshToken(userId, id, name, role);
 
         // 보안 쿠키 추가
         CookieUtil.addAuthCookies(response, accessToken, refreshToken);

@@ -9,6 +9,17 @@ import org.hibernate.annotations.ColumnDefault;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "favorite", 
+    indexes = {
+        @Index(name = "idx_stream_id", columnList = "stream_id"),
+        @Index(name = "idx_user_id", columnList = "user_id"),
+        @Index(name = "idx_is_del", columnList = "isDel"),
+        @Index(name = "idx_stream_user", columnList = "stream_id, user_id")
+    },
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_stream_user", columnNames = {"stream_id", "user_id"})
+    }
+)
 public class Favorite {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

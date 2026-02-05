@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -13,8 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "stream_info", indexes = {
-    @Index(name = "idx_is_live", columnList = "isLive"),
-    @Index(name = "idx_view_count", columnList = "viewCount")
+        @Index(name = "idx_is_live", columnList = "isLive"),
+        @Index(name = "idx_view_count", columnList = "viewCount")
 })
 public class StreamInfo {
     @Id

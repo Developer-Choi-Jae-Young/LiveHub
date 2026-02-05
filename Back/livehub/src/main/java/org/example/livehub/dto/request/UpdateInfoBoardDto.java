@@ -8,5 +8,5 @@ import lombok.Setter;
 public class UpdateInfoBoardDto {
     private String title;
     private String content;
-    private boolean importent;
+    private boolean important;
 }

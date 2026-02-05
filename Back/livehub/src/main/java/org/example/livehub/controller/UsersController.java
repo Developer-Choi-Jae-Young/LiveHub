@@ -21,27 +21,24 @@ public class UsersController {
 
     @PostMapping("/signup")
     public ResponseEntity<String> signUp(@RequestBody UserRegisterDto userRegisterDto) {
-        String returnMessage = null;
         userRegisterDto.setPassword(passwordEncoder.encode(userRegisterDto.getPassword()));
         HttpStatus httpStatus = userDetailsService.save(userRegisterDto);
 
-        switch (httpStatus) {
-            case OK :
-                returnMessage = "회원가입에 성공하였습니다."; break;
-            case BAD_REQUEST:
-                returnMessage = "회원가입에 실패하였습니다."; break;
-            default:
-                returnMessage = "시스템 점검이 필요합니다."; break;
-        }
+        String returnMessage = switch (httpStatus) {
+            case OK -> "회원가입에 성공하였습니다.";
+            case BAD_REQUEST -> "회원가입에 실패하였습니다.";
+            default -> "시스템 점검이 필요합니다.";
+        };
 
-        return new ResponseEntity<>(returnMessage, httpStatus);
+        return ResponseEntity.status(httpStatus).body(returnMessage);
     }
 
     @GetMapping("/get-current-member")
-    public ResponseEntity<UserDto> getCurrentMember(Authentication authentication){
+    public ResponseEntity<UserDto> getCurrentMember(Authentication authentication) {
         String userId = authentication.getName();
         Users userEntity = userDetailsService.findByUserId(userId);
-        return new ResponseEntity<>(UserDto.builder()
+
+        UserDto userDto = UserDto.builder()
                 .id(userEntity.getId())
                 .userId(userEntity.getUserId())
                 .name(userEntity.getName())
@@ -50,11 +47,14 @@ public class UsersController {
                 .streamRoomTitle(userEntity.getStreamRoomTitle())
                 .category(userEntity.getCategory() != null ? userEntity.getCategory().getId() : 0)
                 .description(userEntity.getDescription())
-                .build(), HttpStatus.OK);
+                .build();
+
+        return ResponseEntity.ok(userDto);
     }
 
     @GetMapping("/check-id")
     public ResponseEntity<CheckIdDto> checkId(@RequestParam String userId) {
-        return new ResponseEntity<>(userDetailsService.checkId(userId), HttpStatus.OK);
+        CheckIdDto checkIdDto = userDetailsService.checkId(userId);
+        return ResponseEntity.ok(checkIdDto);
     }
 }

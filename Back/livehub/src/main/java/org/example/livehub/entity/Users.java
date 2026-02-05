@@ -12,9 +12,11 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "users", indexes = {
-    @Index(name = "idx_user_id", columnList = "userId"),
-    @Index(name = "idx_stream_key", columnList = "streamKey"),
-    @Index(name = "idx_is_del", columnList = "isDel")
+        @Index(name = "idx_user_id", columnList = "userId"),
+        @Index(name = "idx_stream_key", columnList = "streamKey"),
+        @Index(name = "idx_is_del", columnList = "isDel"),
+        @Index(name = "idx_user_id_is_del", columnList = "userId, isDel"),
+        @Index(name = "idx_stream_key_is_del", columnList = "streamKey, isDel")
 })
 public class Users {
     @Id

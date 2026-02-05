@@ -2,16 +2,11 @@ package org.example.livehub.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.livehub.service.NotificationService;
+import org.example.livehub.config.SseEmitterManager;
 import org.example.livehub.service.SseService;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
-
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 @RequestMapping("/sse")
@@ -19,11 +14,18 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class SseController {
     private final SseService sseService;
-    public static Map<Long, SseEmitter> sseEmitters = new ConcurrentHashMap<>();
+    private final SseEmitterManager sseEmitterManager;
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(@RequestParam String userId) {
-        SseEmitter sseEmitter = sseService.subscribe(userId);
-        return sseEmitter;
+        return sseService.subscribe(userId);
+    }
+
+    /**
+     * 현재 연결된 SSE 개수 조회 (디버깅/모니터링용)
+     */
+    @GetMapping("/connections/count")
+    public int getConnectionCount() {
+        return sseEmitterManager.size();
     }
 }

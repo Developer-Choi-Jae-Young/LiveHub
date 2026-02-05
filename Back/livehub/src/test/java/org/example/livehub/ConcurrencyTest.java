@@ -1,5 +1,6 @@
 package org.example.livehub;
 
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.entity.StreamInfo;
 import org.example.livehub.entity.Users;
 import org.example.livehub.repository.StreamInfoRepository;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 동시성 문제 테스트
- * 
+ * <p>
  * 이 테스트들은 여러 스레드가 동시에 같은 데이터를 수정할 때
  * 발생할 수 있는 Race Condition을 검증합니다.
  */
@@ -39,10 +40,10 @@ public class ConcurrencyTest {
 
     /**
      * ViewCount 동시성 테스트
-     * 
+     * <p>
      * 시나리오: 100명의 사용자가 동시에 방송에 입장
      * 기대 결과: viewCount가 정확히 100이어야 함
-     * 
+     * <p>
      * 개선 전: Lost Update로 인해 100보다 작은 값이 나올 수 있음
      * 개선 후: Atomic Update로 정확히 100이 보장됨
      */
@@ -51,9 +52,9 @@ public class ConcurrencyTest {
     public void testConcurrentViewCountIncrement() throws InterruptedException {
         // Given: 테스트용 StreamInfo 준비
         StreamInfo testStream = StreamInfo.builder()
-            .viewCount(0)
-            .isLive("Y")
-            .build();
+                .viewCount(0)
+                .isLive(AppConstants.StreamStatus.LIVE)
+                .build();
         streamInfoRepository.save(testStream);
         int streamId = testStream.getId();
 
@@ -81,17 +82,17 @@ public class ConcurrencyTest {
 
         // Then: viewCount가 정확히 100이어야 함
         StreamInfo result = streamInfoRepository.findById(streamId).orElseThrow();
-        assertEquals(threadCount, result.getViewCount(), 
-            "ViewCount가 예상 값과 다릅니다. Lost Update가 발생했을 수 있습니다.");
-        assertEquals(threadCount, successCount.get(), 
-            "모든 증가 작업이 성공했어야 합니다.");
-        
+        assertEquals(threadCount, result.getViewCount(),
+                "ViewCount가 예상 값과 다릅니다. Lost Update가 발생했을 수 있습니다.");
+        assertEquals(threadCount, successCount.get(),
+                "모든 증가 작업이 성공했어야 합니다.");
+
         System.out.println("✅ 동시성 테스트 성공: " + threadCount + "명이 동시 입장 → viewCount = " + result.getViewCount());
     }
 
     /**
      * ViewCount 감소 동시성 테스트
-     * 
+     * <p>
      * 시나리오: 50명이 동시에 퇴장
      * 기대 결과: viewCount가 정확히 50 감소
      */
@@ -100,9 +101,9 @@ public class ConcurrencyTest {
     public void testConcurrentViewCountDecrement() throws InterruptedException {
         // Given: 초기 viewCount가 100인 StreamInfo
         StreamInfo testStream = StreamInfo.builder()
-            .viewCount(100)
-            .isLive("Y")
-            .build();
+                .viewCount(100)
+                .isLive(AppConstants.StreamStatus.LIVE)
+                .build();
         streamInfoRepository.save(testStream);
         int streamId = testStream.getId();
 
@@ -126,18 +127,18 @@ public class ConcurrencyTest {
 
         // Then: viewCount가 정확히 50이어야 함
         StreamInfo result = streamInfoRepository.findById(streamId).orElseThrow();
-        assertEquals(50, result.getViewCount(), 
-            "ViewCount가 예상 값과 다릅니다. Lost Update가 발생했을 수 있습니다.");
-        
+        assertEquals(50, result.getViewCount(),
+                "ViewCount가 예상 값과 다릅니다. Lost Update가 발생했을 수 있습니다.");
+
         System.out.println("✅ 동시성 테스트 성공: " + threadCount + "명이 동시 퇴장 → viewCount = " + result.getViewCount());
     }
 
     /**
      * StreamInfo 중복 생성 방지 테스트
-     * 
+     * <p>
      * 시나리오: 스트리머가 실수로 "방송 시작" 버튼을 10번 연타
      * 기대 결과: StreamInfo가 1개만 생성되어야 함
-     * 
+     * <p>
      * 개선 전: Check-Then-Act 패턴으로 중복 생성 가능
      * 개선 후: Pessimistic Lock으로 중복 생성 방지
      */
@@ -148,10 +149,10 @@ public class ConcurrencyTest {
     public void testConcurrentStreamInfoCreation() throws InterruptedException {
         // Given: StreamInfo가 없는 사용자
         Users testUser = Users.builder()
-            .userId("testStreamer")
-            .streamKey("test-concurrent-key")
-            .isDel("N")
-            .build();
+                .userId("testStreamer")
+                .streamKey("test-concurrent-key")
+                .isDel(AppConstants.YesNo.NO)
+                .build();
         usersRepository.save(testUser);
 
         // When: 10개의 스레드가 동시에 방송 시작 시도
@@ -180,18 +181,18 @@ public class ConcurrencyTest {
 
         // Then: 모든 요청이 처리되었어야 함 (락으로 순차 처리)
         assertTrue(successCount.get() > 0, "최소 1개의 요청은 성공했어야 합니다.");
-        
+
         // StreamInfo가 중복 생성되지 않았는지 확인
-        Users resultUser = usersRepository.findByStreamKeyAndIsDel("test-concurrent-key", "N").orElseThrow();
+        Users resultUser = usersRepository.findByStreamKeyAndIsDel("test-concurrent-key", AppConstants.YesNo.NO).orElseThrow();
         assertNotNull(resultUser.getStreamInfo(), "StreamInfo가 생성되어야 합니다.");
-        
+
         System.out.println("✅ 동시성 테스트 성공: " + threadCount + "번 시도 → StreamInfo 중복 생성 없음");
         System.out.println("   성공: " + successCount.get() + "번, 오류: " + errorCount.get() + "번");
     }
 
     /**
      * 혼합 동시성 테스트
-     * 
+     * <p>
      * 시나리오: 동시에 입장/퇴장이 발생
      * 기대 결과: viewCount가 정확하게 계산되어야 함
      */
@@ -200,9 +201,9 @@ public class ConcurrencyTest {
     public void testMixedConcurrentOperations() throws InterruptedException {
         // Given: 초기 viewCount가 50인 StreamInfo
         StreamInfo testStream = StreamInfo.builder()
-            .viewCount(50)
-            .isLive("Y")
-            .build();
+                .viewCount(50)
+                .isLive(AppConstants.StreamStatus.LIVE)
+                .build();
         streamInfoRepository.save(testStream);
         int streamId = testStream.getId();
 
@@ -210,7 +211,7 @@ public class ConcurrencyTest {
         int incrementThreads = 100;
         int decrementThreads = 30;
         int totalThreads = incrementThreads + decrementThreads;
-        
+
         ExecutorService executorService = Executors.newFixedThreadPool(totalThreads);
         CountDownLatch latch = new CountDownLatch(totalThreads);
 
@@ -242,10 +243,10 @@ public class ConcurrencyTest {
         // Then: viewCount가 정확히 50 + 100 - 30 = 120이어야 함
         StreamInfo result = streamInfoRepository.findById(streamId).orElseThrow();
         int expectedCount = 50 + incrementThreads - decrementThreads;
-        assertEquals(expectedCount, result.getViewCount(), 
-            "혼합 동시성 작업 후 ViewCount가 정확하지 않습니다.");
-        
-        System.out.println("✅ 혼합 동시성 테스트 성공: 초기 50 + " + incrementThreads + "명 입장 - " 
-            + decrementThreads + "명 퇴장 = " + result.getViewCount());
+        assertEquals(expectedCount, result.getViewCount(),
+                "혼합 동시성 작업 후 ViewCount가 정확하지 않습니다.");
+
+        System.out.println("✅ 혼합 동시성 테스트 성공: 초기 50 + " + incrementThreads + "명 입장 - "
+                + decrementThreads + "명 퇴장 = " + result.getViewCount());
     }
 }

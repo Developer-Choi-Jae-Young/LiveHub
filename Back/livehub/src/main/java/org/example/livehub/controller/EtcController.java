@@ -1,6 +1,7 @@
 package org.example.livehub.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.livehub.dto.response.CategoryDto;
 import org.example.livehub.global.ImageLogic;
 import org.example.livehub.service.CategoryService;
@@ -19,11 +20,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/etc")
 @RequiredArgsConstructor
 public class EtcController {
     private final CategoryService categoryService;
+    private final ImageLogic imageLogic;
+
     @Value("${app.base-url}")
     private String baseUrl;
 
@@ -34,6 +38,7 @@ public class EtcController {
             File dir = new File(uploadDir);
 
             if (!dir.exists() || !dir.isDirectory()) {
+                log.error("Upload directory does not exist: {}", uploadDir);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
             }
 
@@ -50,11 +55,12 @@ public class EtcController {
             }
 
             if (matchedFile == null) {
+                log.warn("Profile image not found: {}", imageName);
                 return ResponseEntity.notFound().build();
             }
 
-            String fileExtension = ImageLogic.getFileExtension(matchedFile);
-            MediaType mediaType = ImageLogic.getMediaType(fileExtension);
+            String fileExtension = imageLogic.getFileExtension(matchedFile);
+            MediaType mediaType = imageLogic.getMediaType(fileExtension);
             Resource resource = new FileSystemResource(matchedFile);
 
             return ResponseEntity.ok()
@@ -62,6 +68,7 @@ public class EtcController {
                     .body(resource);
 
         } catch (Exception e) {
+            log.error("Error retrieving profile image: {}", imageName, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
@@ -69,11 +76,22 @@ public class EtcController {
 
     @PostMapping("/image/uploads")
     public ResponseEntity<String> setImage(Authentication authentication, @RequestPart MultipartFile file) {
-        return new ResponseEntity<>(baseUrl + "/etc/uploads/" + ImageLogic.saveProfile(file, authentication.getName()), HttpStatus.OK);
+        try {
+            String fileName = imageLogic.saveProfile(file, authentication.getName());
+            String imageUrl = baseUrl + "/etc/uploads/" + fileName;
+            return ResponseEntity.ok(imageUrl);
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid file upload request: {}", e.getMessage());
+            return ResponseEntity.badRequest().build();
+        } catch (java.io.IOException e) {
+            log.error("Error saving profile image", e);
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @GetMapping("/category")
     public ResponseEntity<List<CategoryDto>> getCategoryList() {
-        return new ResponseEntity<>(categoryService.getCategoryList(), HttpStatus.OK);
+        List<CategoryDto> categoryList = categoryService.getCategoryList();
+        return ResponseEntity.ok(categoryList);
     }
 }

@@ -3,7 +3,6 @@ package org.example.livehub.dto.response;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Getter
 @Setter

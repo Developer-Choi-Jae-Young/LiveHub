@@ -27,17 +27,18 @@ import org.springframework.web.multipart.MultipartFile;
 public class UserDetailsServiceImpl implements UserDetailsService {
     private final UsersRepository usersRepository;
     private final CategoryService categoryService;
+    private final ImageLogic imageLogic;
 
     @Override
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {
         Users user = usersRepository.findByUserIdAndIsDel(userId, AppConstants.YesNo.NO)
-            .orElseThrow(() -> new UsernameNotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + userId));
         return new UserDetailsImpl(user);
     }
 
     public Users findByUserId(String userId) throws UsernameNotFoundException {
         return usersRepository.findByUserIdAndIsDel(userId, AppConstants.YesNo.NO)
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userId));
     }
 
     @Transactional
@@ -45,21 +46,21 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         // 고유한 스트림 키 생성
         String randomStreamKey = generateUniqueStreamKey();
         if (randomStreamKey == null) {
-            log.error("Failed to generate unique stream key after {} attempts", 
-                AppConstants.RandomKey.MAX_RETRY_COUNT);
+            log.error("Failed to generate unique stream key after {} attempts",
+                    AppConstants.RandomKey.MAX_RETRY_COUNT);
             return HttpStatus.INTERNAL_SERVER_ERROR;
         }
 
         Users userEntity = Users.builder()
-            .userId(userRegisterDto.getUserId())
-            .name(userRegisterDto.getName())
-            .email(userRegisterDto.getEmail())
-            .password(userRegisterDto.getPassword())
-            .streamKey(randomStreamKey)
-            .role(AppConstants.UserRole.USER)
-            .isDel(AppConstants.YesNo.NO)
-            .description("")
-            .build();
+                .userId(userRegisterDto.getUserId())
+                .name(userRegisterDto.getName())
+                .email(userRegisterDto.getEmail())
+                .password(userRegisterDto.getPassword())
+                .streamKey(randomStreamKey)
+                .role(AppConstants.UserRole.USER)
+                .isDel(AppConstants.YesNo.NO)
+                .description("")
+                .build();
 
         usersRepository.save(userEntity);
         log.info("New user registered: {}", userRegisterDto.getUserId());
@@ -73,15 +74,15 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     private String generateUniqueStreamKey() {
         for (int attempt = 0; attempt < AppConstants.RandomKey.MAX_RETRY_COUNT; attempt++) {
             String streamKey = RandomKeyGenerator.generateRandomKey();
-            
+
             if (usersRepository.countByStreamKey(streamKey) == 0) {
                 return streamKey;
             }
-            
-            log.warn("Stream key collision detected, retrying... (attempt {}/{})", 
-                attempt + 1, AppConstants.RandomKey.MAX_RETRY_COUNT);
+
+            log.warn("Stream key collision detected, retrying... (attempt {}/{})",
+                    attempt + 1, AppConstants.RandomKey.MAX_RETRY_COUNT);
         }
-        
+
         return null; // 5번 시도 후에도 실패
     }
 
@@ -89,7 +90,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public void updateStreamInfo(StreamInfoDto streamInfoDto) {
         Category categoryEntity = categoryService.getCategoryById(streamInfoDto.getCategory());
         Users usersEntity = usersRepository.findByUserId(streamInfoDto.getUserId())
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + streamInfoDto.getUserId()));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + streamInfoDto.getUserId()));
 
         if (categoryEntity == null) {
             throw new IllegalArgumentException("Invalid category ID: " + streamInfoDto.getCategory());
@@ -98,14 +99,14 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         usersEntity.setCategory(categoryEntity);
         usersEntity.setStreamRoomTitle(streamInfoDto.getStreamRoomTitle());
         usersEntity.setDescription(streamInfoDto.getDescription());
-        
+
         log.info("Updated stream info for user: {}", streamInfoDto.getUserId());
     }
 
     @Transactional
     public boolean updatePassword(PasswordEncoder passwordEncoder, UserUpdatePasswordDto dto) {
         Users userEntity = usersRepository.findByUserId(dto.getUserId())
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + dto.getUserId()));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + dto.getUserId()));
 
         // 현재 비밀번호 확인
         if (!passwordEncoder.matches(dto.getCurrentPassword(), userEntity.getPassword())) {
@@ -122,11 +123,19 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Transactional
     public boolean updateProfile(String userId, MultipartFile file) {
         Users userEntity = usersRepository.findByUserId(userId)
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + userId));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userId));
 
         if (file != null && !file.isEmpty()) {
-            String fileName = ImageLogic.saveProfile(file, userEntity.getUserId());
-            log.info("Profile image updated for user: {} (filename: {})", userId, fileName);
+            try {
+                String fileName = imageLogic.saveProfile(file, userEntity.getUserId());
+                log.info("Profile image updated for user: {} (filename: {})", userId, fileName);
+            } catch (java.io.IOException e) {
+                log.error("Failed to save profile image for user: {}", userId, e);
+                return false;
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid file for user: {}", userId, e);
+                return false;
+            }
         } else {
             log.warn("No file provided for profile update: {}", userId);
         }
@@ -137,7 +146,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Transactional
     public boolean deleteUser(PasswordEncoder passwordEncoder, LoginDto loginDto) {
         Users userEntity = usersRepository.findByUserId(loginDto.getUserId())
-            .orElseThrow(() -> new UserNotFoundException("User not found: " + loginDto.getUserId()));
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + loginDto.getUserId()));
 
         // 비밀번호 확인
         if (!passwordEncoder.matches(loginDto.getPassword(), userEntity.getPassword())) {
@@ -154,12 +163,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     /**
      * 사용자 ID 중복 확인
      */
+    @Transactional(readOnly = true)
     public CheckIdDto checkId(String checkId) {
         int count = usersRepository.countByUserId(checkId);
         boolean available = (count == 0);
-        
+
         return CheckIdDto.builder()
-            .available(available)
-            .build();
+                .available(available)
+                .build();
     }
 }

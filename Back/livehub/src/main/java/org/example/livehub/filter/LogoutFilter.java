@@ -18,7 +18,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class LogoutFilter extends GenericFilterBean {
 
-    private final JwtService jwtConfig;
+    private final JwtService jwtService;
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
@@ -60,12 +60,12 @@ public class LogoutFilter extends GenericFilterBean {
         }
 
         try {
-            jwtConfig.isExpired(accessToken);
+            jwtService.isExpired(accessToken);
 
         } catch (ExpiredJwtException e) {
 
             try {
-                jwtConfig.isExpired(refreshToken);
+                jwtService.isExpired(refreshToken);
             } catch (ExpiredJwtException ex) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                 return;
@@ -78,13 +78,19 @@ public class LogoutFilter extends GenericFilterBean {
             return;
         }
 
-        // 쿠키 삭제
+        // 쿠키 삭제 (보안 속성 포함)
         Cookie accessCookie = new Cookie("accessToken", null);
         Cookie refreshCookie = new Cookie("refreshToken", null);
+
         accessCookie.setMaxAge(0);
         accessCookie.setPath("/");
+        accessCookie.setHttpOnly(true);
+        accessCookie.setSecure(true);
+
         refreshCookie.setMaxAge(0);
         refreshCookie.setPath("/");
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(true);
 
         response.addCookie(accessCookie);
         response.addCookie(refreshCookie);

@@ -12,6 +12,11 @@ import java.util.Date;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "info_board", indexes = {
+    @Index(name = "idx_is_del", columnList = "isDel"),
+    @Index(name = "idx_is_important", columnList = "isImportant"),
+    @Index(name = "idx_create_date", columnList = "createDate")
+})
 public class InfoBoard {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

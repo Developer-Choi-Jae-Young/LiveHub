@@ -22,40 +22,33 @@ public class MyPageController {
     @PostMapping("/modify/streaminfo")
     public ResponseEntity<String> updateStreamInfo(@RequestBody StreamInfoDto streamInfoDto) {
         userDetailsService.updateStreamInfo(streamInfoDto);
-        return new ResponseEntity<>("수정하였습니다.", HttpStatus.OK);
+        return ResponseEntity.ok("수정하였습니다.");
     }
 
     @PostMapping("/modify/profile")
-    public ResponseEntity<String> updateProfile(Authentication authentication, @RequestPart( value = "file", required = false) MultipartFile file) {
-        String returnMessage = null;
-        HttpStatus returnHttpStatus = null;
-
-        if(userDetailsService.updateProfile(authentication.getName(), file)) {
-            returnMessage = "변경에 완료하였습니다.";
-            returnHttpStatus = HttpStatus.OK;
+    public ResponseEntity<String> updateProfile(Authentication authentication, @RequestPart(value = "file", required = false) MultipartFile file) {
+        if (userDetailsService.updateProfile(authentication.getName(), file)) {
+            return ResponseEntity.ok("변경에 완료하였습니다.");
         } else {
-            returnMessage = "변경에 실패하였습니다.";
-            returnHttpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("변경에 실패하였습니다.");
         }
-
-        return new ResponseEntity<>(returnMessage, returnHttpStatus);
     }
 
     @PostMapping("/modify/password")
     public ResponseEntity<Boolean> updatePassword(@RequestBody UserUpdatePasswordDto userUpdatePasswordDto) {
-        if(userDetailsService.updatePassword(passwordEncoder, userUpdatePasswordDto)) {
-            return new ResponseEntity<>(true, HttpStatus.OK);
+        if (userDetailsService.updatePassword(passwordEncoder, userUpdatePasswordDto)) {
+            return ResponseEntity.ok(true);
         } else {
-            return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(false);
         }
     }
 
     @PostMapping("/delete")
     public ResponseEntity<Boolean> deleteUser(@RequestBody LoginDto loginDto) {
-        if(userDetailsService.deleteUser(passwordEncoder, loginDto)) {
-            return new ResponseEntity<>(true, HttpStatus.OK);
+        if (userDetailsService.deleteUser(passwordEncoder, loginDto)) {
+            return ResponseEntity.ok(true);
         } else {
-            return new ResponseEntity<>(false, HttpStatus.BAD_REQUEST);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(false);
         }
     }
 }

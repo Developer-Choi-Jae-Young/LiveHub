@@ -27,7 +27,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final UserDetailsServiceImpl userDetailsService;
-    private final JwtService jwtConfig;
+    private final JwtService jwtService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -64,12 +64,12 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        );
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                );
 
-        httpSecurity.addFilterBefore(new JwtAuthorizationFilter(jwtConfig), UsernamePasswordAuthenticationFilter.class)
-                .addFilterAt(new JwtAuthenticationFilter(jwtConfig, authenticationManager()), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(new LogoutFilter(jwtConfig), UsernamePasswordAuthenticationFilter.class);;
+        httpSecurity.addFilterBefore(new JwtAuthorizationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAt(new JwtAuthenticationFilter(jwtService, authenticationManager()), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new LogoutFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();
     }

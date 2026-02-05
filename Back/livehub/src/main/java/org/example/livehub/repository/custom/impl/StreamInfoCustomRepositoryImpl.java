@@ -3,6 +3,7 @@ package org.example.livehub.repository.custom.impl;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AllArgsConstructor;
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.dto.request.StreamInfoListDto;
 import org.example.livehub.entity.StreamInfo;
 import org.example.livehub.repository.custom.StreamInfoCustomRepository;
@@ -33,7 +34,7 @@ public class StreamInfoCustomRepositoryImpl implements StreamInfoCustomRepositor
                 .where(
                         searchTitle(streamInfoListDto.getSearch()),
                         categoryContents(streamInfoListDto.getCategory()),
-                        streamInfo.isLive.eq("Y")
+                        streamInfo.isLive.eq(AppConstants.StreamStatus.LIVE)
                 )
                 .offset(streamInfoListDto.getPage() * streamInfoListDto.getSize())   // 페이지 시작점
                 .limit(streamInfoListDto.getSize())    // 한 페이지에 보여줄 개수
@@ -46,7 +47,7 @@ public class StreamInfoCustomRepositoryImpl implements StreamInfoCustomRepositor
                 .where(
                         searchTitle(streamInfoListDto.getSearch()),
                         categoryContents(streamInfoListDto.getCategory()),
-                        streamInfo.isLive.eq("Y")
+                        streamInfo.isLive.eq(AppConstants.StreamStatus.LIVE)
                 )
                 .fetchOne();
 

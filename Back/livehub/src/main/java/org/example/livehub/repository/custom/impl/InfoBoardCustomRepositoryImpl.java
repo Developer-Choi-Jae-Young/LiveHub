@@ -3,6 +3,7 @@ package org.example.livehub.repository.custom.impl;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AllArgsConstructor;
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.dto.request.InfoBoardListDto;
 import org.example.livehub.entity.InfoBoard;
 import org.example.livehub.repository.custom.InfoBoardCustomRepository;
@@ -27,7 +28,7 @@ public class InfoBoardCustomRepositoryImpl implements InfoBoardCustomRepository 
                 .where(
                         titleContains(infoBoardListDto.getSearch()),
                         isImportantEq(infoBoardListDto.getImportant()),
-                        infoBoard.isDel.eq("N")
+                        infoBoard.isDel.eq(AppConstants.YesNo.NO)
                 )
                 .offset(infoBoardListDto.getPage() * infoBoardListDto.getSize())   // 페이지 시작점
                 .limit(infoBoardListDto.getSize())    // 한 페이지에 보여줄 개수
@@ -39,7 +40,7 @@ public class InfoBoardCustomRepositoryImpl implements InfoBoardCustomRepository 
                 .where(
                         titleContains(infoBoardListDto.getSearch()),
                         isImportantEq(infoBoardListDto.getImportant()),
-                        infoBoard.isDel.eq("N")
+                        infoBoard.isDel.eq(AppConstants.YesNo.NO)
                 )
                 .fetchOne();
 

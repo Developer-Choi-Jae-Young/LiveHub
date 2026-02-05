@@ -19,11 +19,13 @@ public class StreamInfoController {
 
     @GetMapping("/list")
     public ResponseEntity<List<StreamInfoDto>> selectStreamInfoList(@ModelAttribute StreamInfoListDto streamInfoListDto) {
-        return new ResponseEntity<>(streamInfoService.selectStreamInfoList(streamInfoListDto), HttpStatus.OK);
+        List<StreamInfoDto> streamInfoList = streamInfoService.selectStreamInfoList(streamInfoListDto);
+        return ResponseEntity.ok(streamInfoList);
     }
 
     @GetMapping("/view/{id}")
     public ResponseEntity<StreamInfoViewDto> selectStreamInfoView(@PathVariable int id) {
-        return new ResponseEntity<>(streamInfoService.selectStreamInfoView(id), HttpStatus.OK);
+        StreamInfoViewDto streamInfoView = streamInfoService.selectStreamInfoView(id);
+        return ResponseEntity.ok(streamInfoView);
     }
 }

@@ -15,11 +15,13 @@ public class FavoriteController {
 
     @PostMapping("/follow/{streamId}")
     public ResponseEntity<Boolean> setFollow(@PathVariable int streamId, Authentication authentication) {
-        return new ResponseEntity<>(favoriteService.toggleFollow(streamId, authentication.getName()), HttpStatus.OK);
+        boolean result = favoriteService.toggleFollow(streamId, authentication.getName());
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/isfollow/{streamId}")
     public ResponseEntity<Boolean> isFollow(@PathVariable int streamId, Authentication authentication) {
-        return new ResponseEntity<>(favoriteService.isFollowing(streamId, authentication.getName()), HttpStatus.OK);
+        boolean isFollowing = favoriteService.isFollowing(streamId, authentication.getName());
+        return ResponseEntity.ok(isFollowing);
     }
 }

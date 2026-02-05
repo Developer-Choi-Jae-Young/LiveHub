@@ -2,18 +2,15 @@ package org.example.livehub.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.livehub.constants.AppConstants;
 import org.example.livehub.dto.request.InfoBoardListDto;
 import org.example.livehub.dto.request.UpdateInfoBoardDto;
 import org.example.livehub.dto.request.WriteInfoBoardDto;
 import org.example.livehub.dto.response.InfoBoardDto;
-import org.example.livehub.dto.response.StreamInfoDto;
 import org.example.livehub.entity.InfoBoard;
+import org.example.livehub.exception.InfoBoardNotFoundException;
 import org.example.livehub.repository.InfoBoardRepository;
 import org.example.livehub.repository.custom.InfoBoardCustomRepository;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,88 +23,80 @@ public class InfoBoardService {
     private final InfoBoardRepository infoBoardRepository;
     private final InfoBoardCustomRepository infoBoardCustomRepository;
 
+    @Transactional(readOnly = true)
     public List<InfoBoardDto> selectInfoBoardList(InfoBoardListDto infoBoardListDto) {
-//        Pageable pageable = PageRequest.of(infoBoardListDto.getPage(), infoBoardListDto.getSize(), Sort.by(Sort.Direction.DESC, "createDate"));
-//        Page<InfoBoard> pageResult;
-//
-//        if (infoBoardListDto.getSearch() == null || infoBoardListDto.getSearch().trim().isEmpty()) {
-//            pageResult = infoBoardRepository.findAllByIsDel(pageable, "N");
-//        } else {
-//            pageResult = infoBoardRepository.findAllByIsDelAndTitleContaining(pageable, "N", infoBoardListDto.getSearch());
-//        }
-//
-//        return pageResult.map(entity -> InfoBoardDto.builder().
-//                id(entity.getId())
-//                .title(entity.getTitle())
-//                .important(entity.getIsImportant())
-//                .views(entity.getViewCount())
-//                .date(entity.getCreateDate()).content(entity.getContents())
-//                .build()).toList();
-        return infoBoardCustomRepository.findAll(infoBoardListDto).stream().map(entity -> InfoBoardDto.builder().                 id(entity.getId())
-                .title(entity.getTitle())
-                .important(entity.getIsImportant())
-                .views(entity.getViewCount())
-                .date(entity.getCreateDate()).content(entity.getContents())
-                .build()).toList();
+        return infoBoardCustomRepository.findAll(infoBoardListDto).stream()
+                .map(entity -> InfoBoardDto.builder()
+                        .id(entity.getId())
+                        .title(entity.getTitle())
+                        .important(entity.getIsImportant())
+                        .views(entity.getViewCount())
+                        .date(entity.getCreateDate())
+                        .content(entity.getContents())
+                        .build())
+                .toList();
     }
 
+    @Transactional
     public String saveInfoBoard(WriteInfoBoardDto writeInfoBoardDto) {
-        InfoBoard infoBoardEntity = InfoBoard.builder().title(writeInfoBoardDto.getTitle())
-                .isDel("N")
+        InfoBoard infoBoardEntity = InfoBoard.builder()
+                .title(writeInfoBoardDto.getTitle())
+                .isDel(AppConstants.YesNo.NO)
                 .contents(writeInfoBoardDto.getContent())
-                .isImportant(writeInfoBoardDto.getImportant() ? "Y" : "N")
-                .viewCount(0).build();
+                .isImportant(AppConstants.YesNo.fromBoolean(writeInfoBoardDto.getImportant()))
+                .viewCount(0)
+                .build();
 
         infoBoardRepository.save(infoBoardEntity);
         return "작성에 성공하였습니다.";
     }
 
+    @Transactional(readOnly = true)
     public int selectInfoBoardListCount() {
         return infoBoardRepository.findAll().size();
     }
 
     @Transactional
     public Boolean deleteInfoBoard(long id) {
-        Boolean returnValue = false;
+        InfoBoard infoBoardEntity = infoBoardRepository.findByIdAndIsDel(id, AppConstants.YesNo.NO)
+                .orElseThrow(() -> new InfoBoardNotFoundException("공지사항을 찾을 수 없습니다. ID: " + id));
 
-        InfoBoard infoBoardEntity = infoBoardRepository.findByIdAndIsDel(id, "N").orElseThrow(() -> new RuntimeException("조회된 공지사항이 없습니다."));
-
-        if(infoBoardEntity != null) {
-            infoBoardEntity.setIsDel("Y");
-            returnValue = true;
-        }
-
-        return returnValue;
+        infoBoardEntity.setIsDel(AppConstants.YesNo.YES);
+        return true;
     }
 
     @Transactional
     public InfoBoardDto selectInfoBoard(long id) {
-        InfoBoard infoBoardEnity = infoBoardRepository.findByIdAndIsDel(id, "N").orElseThrow(() -> new RuntimeException("조회된 공지사항이 없습니다."));
+        InfoBoard infoBoardEntity = infoBoardRepository.findByIdAndIsDel(id, AppConstants.YesNo.NO)
+                .orElseThrow(() -> new InfoBoardNotFoundException("공지사항을 찾을 수 없습니다. ID: " + id));
 
-        infoBoardEnity.setViewCount(infoBoardEnity.getViewCount() + 1);
+        int currentViewCount = infoBoardEntity.getViewCount();
+
+        // 조회수 원자적 증가 (동시성 문제 해결)
+        int updated = infoBoardRepository.incrementViewCountAtomic(id);
+        if (updated == 0) {
+            log.warn("Failed to increment view count for InfoBoard id: {}", id);
+        }
 
         return InfoBoardDto.builder()
-                .id(infoBoardEnity.getId())
-                .title(infoBoardEnity.getTitle())
-                .views(infoBoardEnity.getViewCount())
-                .content(infoBoardEnity.getContents())
-                .date(infoBoardEnity.getCreateDate())
-                .important(infoBoardEnity.getIsImportant())
+                .id(infoBoardEntity.getId())
+                .title(infoBoardEntity.getTitle())
+                .views(currentViewCount + 1) // 증가된 값 반영
+                .content(infoBoardEntity.getContents())
+                .date(infoBoardEntity.getCreateDate())
+                .important(infoBoardEntity.getIsImportant())
                 .build();
     }
 
     @Transactional
     public Boolean updateInfoBoard(long id, UpdateInfoBoardDto updateInfoBoardDto) {
-        Boolean returnValue = false;
-        InfoBoard infoBoardEnity = infoBoardRepository.findByIdAndIsDel(id, "N").orElseThrow(() -> new RuntimeException("조회된 공지사항이 없습니다."));
+        InfoBoard infoBoardEntity = infoBoardRepository.findByIdAndIsDel(id, AppConstants.YesNo.NO)
+                .orElseThrow(() -> new InfoBoardNotFoundException("공지사항을 찾을 수 없습니다. ID: " + id));
 
-        if (infoBoardEnity != null) {
-            infoBoardEnity.setIsImportant(updateInfoBoardDto.isImportent() ? "Y" : "N");
-            infoBoardEnity.setContents(updateInfoBoardDto.getContent());
-            infoBoardEnity.setTitle(updateInfoBoardDto.getTitle());
-            returnValue = true;
-        }
+        infoBoardEntity.setIsImportant(AppConstants.YesNo.fromBoolean(updateInfoBoardDto.isImportant()));
+        infoBoardEntity.setContents(updateInfoBoardDto.getContent());
+        infoBoardEntity.setTitle(updateInfoBoardDto.getTitle());
 
-        return returnValue;
+        return true;
     }
 }
